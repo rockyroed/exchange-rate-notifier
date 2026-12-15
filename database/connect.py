@@ -6,6 +6,6 @@ def connect(user, password, host, port, dbname):
         connection = psycopg2.connect(user=user, password=password, host=host, port=port, dbname=dbname)
 
         return connection
-    except Exception as e:
+    except psycopg2.Error as e:
         print(f"Failed to connect: {e}")
         return None

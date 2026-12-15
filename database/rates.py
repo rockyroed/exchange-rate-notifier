@@ -1,6 +1,8 @@
 import datetime
 import os
 
+import psycopg2
+
 from database.connect import connect
 
 POSTGRES_USER = os.getenv("POSTGRES_USER")
@@ -67,14 +69,14 @@ def get_rates(rows: int | None = None, daily: bool = False) -> list[dict] | None
                 # Convert to PHT (UTC+8)
                 if row_dict["created_at"].tzinfo is None:
                     # Assume naive datetime is UTC
-                    dt_utc = row_dict["created_at"].replace(tzinfo=datetime.timezone.utc)
+                    dt_utc = row_dict["created_at"].replace(tzinfo=datetime.UTC)
                 else:
-                    dt_utc = row_dict["created_at"].astimezone(datetime.timezone.utc)
+                    dt_utc = row_dict["created_at"].astimezone(datetime.UTC)
                 dt_pht = dt_utc.astimezone(datetime.timezone(datetime.timedelta(hours=8)))
                 row_dict["created_at"] = dt_pht.strftime("%m/%d, %I:%M %p")
             result.append(row_dict)
         return result
-    except Exception as e:
+    except psycopg2.Error as e:
         print(f"Failed to get rates: {e}")
         return None
     finally:
@@ -119,7 +121,7 @@ def get_previous_average() -> float | None:
             return None
 
         return float(row[0])
-    except Exception as e:
+    except psycopg2.Error as e:
         print(f"Failed to get previous average: {e}")
         return None
     finally:
@@ -160,7 +162,7 @@ def get_rate(id):
         connection.close()
 
         return row
-    except Exception as e:
+    except psycopg2.Error as e:
         print(f"Failed to get rates: {e}")
     finally:
         if cursor is not None:
@@ -189,7 +191,7 @@ def post_rate(rate):
         cursor.execute("INSERT INTO rates (rate) VALUES (%s);", (rate,))
         connection.commit()
         return True
-    except Exception as e:
+    except psycopg2.Error as e:
         print(f"Failed to insert rate: {e}")
         return False
     finally:

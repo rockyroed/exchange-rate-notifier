@@ -5,6 +5,10 @@ import requests
 from actions.exchange_rate.post import post
 
 
+class ExchangeRateError(Exception):
+    """Raised when exchange rates cannot be fetched."""
+
+
 def get(
     currency="PHP",
 ):
@@ -17,7 +21,7 @@ def get(
         rates = data.get("rates", {})
 
         if not rates:
-            raise Exception("No rates found in the response.")
+            raise ExchangeRateError("No rates found in the response.")
 
         exact_rate = rates.get(currency)
         rate = round(rates.get(currency), 2)
@@ -34,4 +38,4 @@ def get(
             data = response.json()
             return data.get("rates", {})
 
-    raise Exception(f"Failed to fetch exchange rates: {response.status_code}")
+    raise ExchangeRateError(f"Failed to fetch exchange rates: {response.status_code}")
