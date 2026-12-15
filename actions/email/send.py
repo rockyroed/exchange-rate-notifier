@@ -3,7 +3,13 @@ import os
 from datetime import date, timedelta
 from string import Template
 
+import cssutils
 import yagmail
+
+# yagmail inlines CSS via premailer/cssutils, which warns about email-client-specific
+# properties (mso-*, -ms-*, -webkit-*, word-break) that the templates rely on.
+# cssutils sets its log level on import, so import it first, then override.
+cssutils.log.setLevel("ERROR")
 
 DAILY_TEMPLATE_PATH = os.path.join(os.path.dirname(__file__), "daily_template.html")
 HOURLY_TEMPLATE_PATH = os.path.join(os.path.dirname(__file__), "hourly_template.html")
